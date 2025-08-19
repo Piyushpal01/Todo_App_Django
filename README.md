@@ -32,14 +32,18 @@ A simple yet powerful ToDo application built entirely using **Django**. It inclu
    cd django-todo-app
    
 2. python -m venv venv
+   ```
    source venv/bin/activate  # Windows: venv\Scripts\activate
 
 3. Install dependencies
+   ```
    pip install -r requirements.txt
 
 4. Run migrations
+   ```
    python manage.py migrate
 
 5. Start the development server
+   ```
    python manage.py runserver
 
