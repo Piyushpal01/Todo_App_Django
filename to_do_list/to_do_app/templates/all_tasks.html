@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+
+{% block title %}All Tasks{% endblock %}
+
+{% block nav %}
+
+    <nav class="bg-white">
+        <div class="max-w sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="text-2xl font-bold text-gray-800">To Do App</a>
+                </div>
+                <div class="hidden sm:flex sm:space-x-8">
+                    <ul class="flex space-x-10 items-center ml-32">
+                        <li><a href="#" class="text-gray-700 hover:text-black font-semibold hover:underline transition duration-300 ">Home</a></li>
+                        <li><a href="#" class="text-gray-700 hover:text-black font-semibold hover:underline transition duration-300 ">About</a></li>
+                    </ul>
+                </div>
+
+                {% comment %} SEARCH... 
+                action="{% url "search_result" %}" -> for routing to other page
+                {% endcomment %}
+                <form class="flex -ml-48">
+                    <div class="pl-4 hidden sm:flex items-center">
+                        <input type="search" name="search" placeholder="Search Title..." class="border-0 outline-0 border-b-4 border-r-4 rounded-lg pl-5 w-[20rem]" />
+                        <button type="submit" class="bg-sky-600 text-white px-2 py-1 hover:bg-sky-800 rounded-lg ml-2">Search</button>
+                    </div>
+                </form>
+                
+                {% if request.user.is_authenticated %}
+                    <button><a href="{% url "logout" %}" class="bg-black text-white hover:bg-green-500 hover:text-black px-4 tracking-wide py-2 rounded-md ">Logout</a></button>
+                {% else %}
+                    <div class="flex gap-4 ml-4">
+                        <button><a href="{% url "register" %}" class="bg-black text-white hover:bg-sky-400 hover:text-black px-4 py-2 rounded-md ">SignUp</a></button>
+                        <button><a href="{% url "login" %}" class="bg-black text-white hover:bg-green-500 hover:text-black px-4 tracking-wide py-2 rounded-md ">Login</a></button>
+                    </div>
+                {% endif %}
+
+                <div class="flex sm:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden sm:hidden">
+            <div class="px-2 py-3 space-y-1">
+                <a href="#" class="block text-gray-600 hover:text-gray-800">Home</a>
+                <a href="#" class="block text-gray-600 hover:text-gray-800">About</a>
+                <a href="#" class="block text-gray-600 hover:text-gray-800">Services</a>
+                <a href="#" class="block text-gray-600 hover:text-gray-800">Contact</a>
+                <div class="mt-4">
+                    <input type="text" placeholder="Search..." class="border border-gray-300 rounded-lg p-2 w-full mb-2" />
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-full">Search</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+{% endblock %}
+
+{% block content %}
+    <div class="outer flex flex-col bg-white relative top-14 w-[57rem] mx-auto px-7 py-5 rounded-md overflow-y-auto h-[77vh]">
+
+        {% comment %} search functionality {% endcomment %}
+        {% comment %} if search query exists then.. {% endcomment %}
+        {% if search %}
+            {% comment %} ..then check that particular task in input exist or not  {% endcomment %}
+            {% if tasks %}
+                <div class="text-3xl font-bold mx-auto tracking-wider mb-10">search Results</div>
+
+                <div class="flex flex-col gap-5">
+                    {% for task in tasks %}
+                        <div class="bg-gray-700 text-white rounded-md p-4 grid grid-cols-12 ">
+                            <div class="col-span-11">
+                                <div><span class="font-bold tracking-wide text-[17px]">Title - </span>{{task.title}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Category - </span>{{task.category}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Description - </span>{{task.description}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Created At - </span>{{task.date_added}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Status - </span>{{task.status}}</div>
+                            </div>
+        
+                            <div class="w-max col-span-1 relative left-8">
+                                <a href="{% url "delete_task" task.id %}">
+                                    <svg class="h-8 w-8 mb-14 cursor-pointer" viewBox="-0.5 0 19 19" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Delete</title> <defs> </defs> <g id="out" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <path d="M4.91666667,14.8888889 C4.91666667,15.3571429 5.60416667,16 6.0625,16 L12.9375,16 C13.3958333,16 14.0833333,15.3571429 14.0833333,14.8888889 L14.0833333,6 L4.91666667,6 L4.91666667,14.8888889 L4.91666667,14.8888889 L4.91666667,14.8888889 Z M15,3.46500003 L12.5555556,3.46500003 L11.3333333,2 L7.66666667,2 L6.44444444,3.46500003 L4,3.46500003 L4,4.93000007 L15,4.93000007 L15,3.46500003 L15,3.46500003 L15,3.46500003 Z" id="path" fill="#000000" sketch:type="MSShapeGroup"> </path> </g> </g></svg>
+                                </a>
+                                
+                                <a href="{% url "edit_task" task.id %}">
+                                    <svg class="h-8 w-8 cursor-pointer" viewBox="0 -0.5 21 21" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Edit</title> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"> <g id="Dribbble-Light-Preview" transform="translate(-59.000000, -400.000000)" fill="#000000"> <g id="icons" transform="translate(56.000000, 160.000000)"> <path d="M3,260 L24,260 L24,258.010742 L3,258.010742 L3,260 Z M13.3341,254.032226 L9.3,254.032226 L9.3,249.950269 L19.63095,240 L24,244.115775 L13.3341,254.032226 Z" id="edit_fill-[#1480]"> </path> </g> </g> </g> </g></svg>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-3xl font-bold mx-auto tracking-wider">No Results !</div>
+            {% endif %}
+        
+        {% comment %} ..else show all tasks {% endcomment %}
+        {% else %}
+            <div class="text-3xl font-bold mx-auto tracking-wider">To Do App</div>
+
+            <div class="flex justify-around my-10">
+                <button><a href="{% url "create_task" %}" class="bg-black text-white rounded-md px-4 py-2 text-lg tracking-wide hover:bg-yellow-500 hover:text-black">Add Task</a></button>
+                <button><a href="{% url "delete_all_tasks" %}" class="bg-black text-white rounded-md px-4 py-2 text-lg tracking-wide hover:bg-red-600 hover:text-white">Delete All</a></button>
+            </div>
+            {% if tasks %}
+                <div class="flex flex-col gap-5">
+                    {% for task in tasks %}
+                        <div class="bg-gray-700 text-white rounded-md p-4 grid grid-cols-12 ">
+                            <div class="col-span-11">
+                                <div><span class="font-bold tracking-wide text-[17px]">Title - </span>{{task.title}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Category - </span>{{task.category}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Description - </span>{{task.description}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Created At - </span>{{task.date_added}}</div>
+                                <div><span  class="font-bold tracking-wide text-[17px]">Status - </span>{{task.status}}</div>
+                            </div>
+        
+                            <div class="w-max col-span-1 relative left-8">
+                                <a href="{% url "delete_task" task.id %}">
+                                    <svg class="h-8 w-8 mb-14 cursor-pointer" viewBox="-0.5 0 19 19" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Delete</title> <defs> </defs> <g id="out" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <path d="M4.91666667,14.8888889 C4.91666667,15.3571429 5.60416667,16 6.0625,16 L12.9375,16 C13.3958333,16 14.0833333,15.3571429 14.0833333,14.8888889 L14.0833333,6 L4.91666667,6 L4.91666667,14.8888889 L4.91666667,14.8888889 L4.91666667,14.8888889 Z M15,3.46500003 L12.5555556,3.46500003 L11.3333333,2 L7.66666667,2 L6.44444444,3.46500003 L4,3.46500003 L4,4.93000007 L15,4.93000007 L15,3.46500003 L15,3.46500003 L15,3.46500003 Z" id="path" fill="#000000" sketch:type="MSShapeGroup"> </path> </g> </g></svg>
+                                </a>
+                                
+                                <a href="{% url "edit_task" task.id %}">
+                                    <svg class="h-8 w-8 cursor-pointer" viewBox="0 -0.5 21 21" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Edit</title> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"> <g id="Dribbble-Light-Preview" transform="translate(-59.000000, -400.000000)" fill="#000000"> <g id="icons" transform="translate(56.000000, 160.000000)"> <path d="M3,260 L24,260 L24,258.010742 L3,258.010742 L3,260 Z M13.3341,254.032226 L9.3,254.032226 L9.3,249.950269 L19.63095,240 L24,244.115775 L13.3341,254.032226 Z" id="edit_fill-[#1480]"> </path> </g> </g> </g> </g></svg>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-xl font-semibold mt-20 tracking-wider border-2 border-black w-max mx-auto p-3 hover:bg-black hover:text-white transition duration-300">You have no tasks. Create a new task first !</div>
+            {% endif %}
+
+        {% endif %}
+    </div>
+
+{% endblock %}
+
+{% block script%}
+    <script>
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+{% endblock %}
